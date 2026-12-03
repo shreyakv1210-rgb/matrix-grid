@@ -8,14 +8,15 @@
     :root {
       --bg: #0b0f14;
       --panel: #121821;
-      --border: #243447;
+      --border: #2c3e50;
       --thick-border: #00ff88;
       --accent: #00ff88;
-      --accent-dim: rgba(0, 255, 136, 0.15);
-      --highlight: rgba(0, 255, 136, 0.08);
-      --same-num: rgba(0, 200, 255, 0.2);
-      --text: #e2e8f0;
-      --given: #94a3b8;
+      --accent-dim: rgba(0, 255, 136, 0.22);
+      --highlight: rgba(255, 255, 255, 0.06);
+      --same-num: rgba(0, 195, 255, 0.25);
+      --text: #f1f5f9;
+      --given: #ffffff;
+      --user: #00ff88;
       --error: #ff4d4d;
     }
 
@@ -31,28 +32,27 @@
       font-family: "Courier New", Courier, monospace;
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem 1rem;
+      padding: 1rem;
     }
 
     .container {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       background: var(--panel);
       border: 1px solid var(--border);
-      padding: 1.5rem;
+      padding: 1.25rem;
       border-radius: 6px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
 
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 1rem;
-      padding-bottom: 0.75rem;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.6rem;
       border-bottom: 1px solid var(--border);
       font-size: 0.9rem;
     }
@@ -66,14 +66,14 @@
     .stats {
       display: flex;
       gap: 1rem;
-      color: var(--given);
     }
 
     .controls-top {
       display: flex;
       justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
+      gap: 0.4rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
     }
 
     select, button {
@@ -81,11 +81,10 @@
       color: var(--text);
       border: 1px solid var(--border);
       font-family: inherit;
-      padding: 0.45rem 0.75rem;
-      font-size: 0.85rem;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.8rem;
       cursor: pointer;
       border-radius: 4px;
-      transition: all 0.15s;
     }
 
     select:hover, button:hover {
@@ -93,13 +92,22 @@
       color: var(--accent);
     }
 
+    button.active-mode {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: bold;
+    }
+
     .board {
       display: grid;
       grid-template-columns: repeat(9, 1fr);
-      border: 2px solid var(--thick-border);
-      aspect-ratio: 1 / 1;
+      grid-template-rows: repeat(9, 1fr);
       width: 100%;
-      margin-bottom: 1rem;
+      height: 414px;
+      border: 3px solid var(--thick-border);
+      background-color: #0e141b;
+      margin-bottom: 0.9rem;
       user-select: none;
     }
 
@@ -107,40 +115,33 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: bold;
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       cursor: pointer;
-      transition: background 0.1s;
+      position: relative;
     }
 
-    /* Thick 3x3 subgrid borders */
-    .cell:nth-child(3n) {
+    .cell.border-right-thick {
       border-right: 2px solid var(--thick-border);
     }
-    .cell:nth-child(9n) {
-      border-right: none;
-    }
-    .cell:nth-child(n+19):nth-child(-n+27),
-    .cell:nth-child(n+46):nth-child(-n+54) {
+    .cell.border-bottom-thick {
       border-bottom: 2px solid var(--thick-border);
-    }
-    .cell:nth-child(n+73):nth-child(-n+81) {
-      border-bottom: none;
     }
 
     .cell.given {
       color: var(--given);
+      background-color: rgba(255, 255, 255, 0.03);
     }
 
     .cell.user-val {
-      color: var(--accent);
+      color: var(--user);
     }
 
     .cell.error {
       color: var(--error);
-      background: rgba(255, 77, 77, 0.15) !important;
+      background: rgba(255, 77, 77, 0.2) !important;
     }
 
     .cell.related {
@@ -157,6 +158,25 @@
       z-index: 2;
     }
 
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      font-size: 0.55rem;
+      font-weight: normal;
+      color: #94a3b8;
+      line-height: 1;
+    }
+
+    .note-num {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .numpad {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -164,17 +184,17 @@
     }
 
     .num-btn {
-      padding: 0.65rem 0;
-      font-size: 1.1rem;
+      padding: 0.6rem 0;
+      font-size: 1.05rem;
       font-weight: bold;
       text-align: center;
     }
 
     .message {
       text-align: center;
-      margin-top: 1rem;
+      margin-top: 0.8rem;
       min-height: 1.2rem;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       color: var(--accent);
     }
   </style>
@@ -191,12 +211,13 @@
 
     <div class="controls-top">
       <select id="difficulty">
-        <option value="32">LEVEL: EASY</option>
-        <option value="44" selected>LEVEL: MEDIUM</option>
-        <option value="54">LEVEL: HARD</option>
+        <option value="30">EASY</option>
+        <option value="42" selected>MEDIUM</option>
+        <option value="52">HARD</option>
       </select>
+      <button id="notesBtn">NOTES: OFF</button>
       <button id="hintBtn">HINT</button>
-      <button id="newGameBtn">NEW MATRIX</button>
+      <button id="newGameBtn">NEW GAME</button>
     </div>
 
     <div class="board" id="board"></div>
@@ -214,7 +235,7 @@
       <button class="num-btn" data-num="0">DEL</button>
     </div>
 
-    <div class="message" id="message">Use arrow keys + numbers 1-9 or click cells.</div>
+    <div class="message" id="message">Click a cell and press 1-9 (or N for Notes).</div>
   </div>
 
   <script>
@@ -223,15 +244,18 @@
     const timerEl = document.getElementById("timer");
     const messageEl = document.getElementById("message");
     const difficultyEl = document.getElementById("difficulty");
+    const notesBtn = document.getElementById("notesBtn");
 
     let solution = [];
     let puzzle = [];
     let userGrid = [];
+    let notesGrid = [];
     let selected = { r: 0, c: 0 };
     let mistakes = 0;
     let seconds = 0;
     let timerInterval = null;
     let gameOver = false;
+    let notesMode = false;
 
     function startTimer() {
       clearInterval(timerInterval);
@@ -245,43 +269,51 @@
       }, 1000);
     }
 
-    function generateSolvedBoard() {
-      const grid = Array.from({ length: 9 }, () => Array(9).fill(0));
+    function generateUniqueBoard() {
+      const base = [,
+ ,
+ ,
+ ,
+ ,
+ ,
+ ,
+ ,
+        [9,7,8, 3,1,2, 6,4,5]
+      ];
 
-      function isValid(g, r, c, num) {
-        for (let i = 0; i < 9; i++) {
-          if (g[r][i] === num || g[i][c] === num) return false;
-        }
-        const startR = Math.floor(r / 3) * 3;
-        const startC = Math.floor(c / 3) * 3;
+      const nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
+      let grid = base.map(row => row.map(val => nums[val - 1]));
+
+      for (let band = 0; band < 3; band++) {
+        const rows = [0, 1, 2].sort(() => Math.random() - 0.5);
+        const copy = grid.slice(band * 3, band * 3 + 3);
         for (let i = 0; i < 3; i++) {
-          for (let j = 0; j < 3; j++) {
-            if (g[startR + i][startC + j] === num) return false;
-          }
+          grid[band * 3 + i] = copy[rows[i]];
         }
-        return true;
       }
 
-      function solve(g) {
-        for (let r = 0; r < 9; r++) {
-          for (let c = 0; c < 9; c++) {
-            if (g[r][c] === 0) {
-              const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
-              for (let num of nums) {
-                if (isValid(g, r, c, num)) {
-                  g[r][c] = num;
-                  if (solve(g)) return true;
-                  g[r][c] = 0;
-                }
-              }
-              return false;
-            }
+      for (let stack = 0; stack < 3; stack++) {
+        const cols = [0, 1, 2].sort(() => Math.random() - 0.5);
+        grid = grid.map(row => {
+          const newRow = [...row];
+          for (let i = 0; i < 3; i++) {
+            newRow[stack * 3 + i] = row[stack * 3 + cols[i]];
           }
-        }
-        return true;
+          return newRow;
+        });
       }
 
-      solve(grid);
+      const bandOrder = [0, 1, 2].sort(() => Math.random() - 0.5);
+      const bandedGrid = [];
+      bandOrder.forEach(b => {
+        bandedGrid.push(grid[b * 3], grid[b * 3 + 1], grid[b * 3 + 2]);
+      });
+      grid = bandedGrid;
+
+      if (Math.random() > 0.5) {
+        grid = grid[0].map((_, colIndex) => grid.map(row => row[colIndex]));
+      }
+
       return grid;
     }
 
@@ -289,18 +321,23 @@
       gameOver = false;
       mistakes = 0;
       mistakesEl.textContent = "0/3";
-      messageEl.textContent = "System ready. Solve the matrix.";
-      solution = generateSolvedBoard();
+      messageEl.textContent = "New unique grid generated.";
+      solution = generateUniqueBoard();
       puzzle = solution.map(row => [...row]);
+      notesGrid = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
 
       let blanks = parseInt(difficultyEl.value, 10);
-      while (blanks > 0) {
-        const r = Math.floor(Math.random() * 9);
-        const c = Math.floor(Math.random() * 9);
-        if (puzzle[r][c] !== 0) {
-          puzzle[r][c] = 0;
-          blanks--;
+      const positions = [];
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          positions.push([r, c]);
         }
+      }
+      positions.sort(() => Math.random() - 0.5);
+
+      for (let i = 0; i < blanks; i++) {
+        const [r, c] = positions[i];
+        puzzle[r][c] = 0;
       }
 
       userGrid = puzzle.map(row => [...row]);
@@ -317,6 +354,10 @@
         for (let c = 0; c < 9; c++) {
           const cell = document.createElement("div");
           cell.className = "cell";
+
+          if (c === 2 || c === 5) cell.classList.add("border-right-thick");
+          if (r === 2 || r === 5) cell.classList.add("border-bottom-thick");
+
           const val = userGrid[r][c];
           const isGiven = puzzle[r][c] !== 0;
 
@@ -329,58 +370,7 @@
             } else {
               cell.classList.add("user-val");
             }
-          }
-
-          const sameBox =
-            Math.floor(r / 3) === Math.floor(selected.r / 3) &&
-            Math.floor(c / 3) === Math.floor(selected.c / 3);
-
-          if (r === selected.r && c === selected.c) {
-            cell.classList.add("selected");
-          } else if (r === selected.r || c === selected.c || sameBox) {
-            cell.classList.add("related");
-          }
-
-          if (selectedVal !== 0 && val === selectedVal && !(r === selected.r && c === selected.c)) {
-            cell.classList.add("same-number");
-          }
-
-          cell.onclick = () => {
-            selected = { r, c };
-            render();
-          };
-
-          boardEl.appendChild(cell);
-        }
-      }
-    }
-
-    function inputNumber(num) {
-      if (gameOver) return;
-      const { r, c } = selected;
-      if (puzzle[r][c] !== 0) return;
-
-      if (num === 0) {
-        userGrid[r][c] = 0;
-        render();
-        return;
-      }
-
-      userGrid[r][c] = num;
-
-      if (num !== solution[r][c]) {
-        mistakes++;
-        mistakesEl.textContent = `${mistakes}/3`;
-        if (mistakes >= 3) {
-          gameOver = true;
-          messageEl.textContent = "SYSTEM LOCKOUT: 3 errors reached. Click NEW MATRIX.";
-        }
-      } else {
-        checkWin();
-      }
-      render();
-    }
-
-    function checkWin() {
-      for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
+          } else if (notesGrid[r][c].size > 0) {
+            const notesContainer = document.createElement("div");
+            notesContainer.className = "notes-grid";
+            for (let n = 1; n <= 9; n++) {
