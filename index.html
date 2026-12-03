@@ -19,13 +19,7 @@
       --user: #00ff88;
       --error: #ff4d4d;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background-color: var(--bg);
       color: var(--text);
@@ -36,7 +30,6 @@
       justify-content: center;
       padding: 1rem;
     }
-
     .container {
       width: 100%;
       max-width: 460px;
@@ -46,7 +39,6 @@
       border-radius: 6px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
-
     .header {
       display: flex;
       justify-content: space-between;
@@ -56,18 +48,8 @@
       border-bottom: 1px solid var(--border);
       font-size: 0.9rem;
     }
-
-    .title {
-      color: var(--accent);
-      font-weight: bold;
-      letter-spacing: 1px;
-    }
-
-    .stats {
-      display: flex;
-      gap: 1rem;
-    }
-
+    .title { color: var(--accent); font-weight: bold; letter-spacing: 1px; }
+    .stats { display: flex; gap: 1rem; }
     .controls-top {
       display: flex;
       justify-content: space-between;
@@ -75,7 +57,6 @@
       margin-bottom: 0.9rem;
       flex-wrap: wrap;
     }
-
     select, button {
       background: var(--bg);
       color: var(--text);
@@ -86,19 +67,13 @@
       cursor: pointer;
       border-radius: 4px;
     }
-
-    select:hover, button:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
+    select:hover, button:hover { border-color: var(--accent); color: var(--accent); }
     button.active-mode {
       border-color: var(--accent);
       background: var(--accent-dim);
       color: var(--accent);
       font-weight: bold;
     }
-
     .board {
       display: grid;
       grid-template-columns: repeat(9, 1fr);
@@ -110,7 +85,6 @@
       margin-bottom: 0.9rem;
       user-select: none;
     }
-
     .cell {
       display: flex;
       align-items: center;
@@ -122,42 +96,14 @@
       cursor: pointer;
       position: relative;
     }
-
-    .cell.border-right-thick {
-      border-right: 2px solid var(--thick-border);
-    }
-    .cell.border-bottom-thick {
-      border-bottom: 2px solid var(--thick-border);
-    }
-
-    .cell.given {
-      color: var(--given);
-      background-color: rgba(255, 255, 255, 0.03);
-    }
-
-    .cell.user-val {
-      color: var(--user);
-    }
-
-    .cell.error {
-      color: var(--error);
-      background: rgba(255, 77, 77, 0.2) !important;
-    }
-
-    .cell.related {
-      background: var(--highlight);
-    }
-
-    .cell.same-number {
-      background: var(--same-num);
-    }
-
-    .cell.selected {
-      background: var(--accent-dim) !important;
-      outline: 2px solid var(--accent);
-      z-index: 2;
-    }
-
+    .cell.border-right-thick { border-right: 2px solid var(--thick-border); }
+    .cell.border-bottom-thick { border-bottom: 2px solid var(--thick-border); }
+    .cell.given { color: var(--given); background-color: rgba(255, 255, 255, 0.03); }
+    .cell.user-val { color: var(--user); }
+    .cell.error { color: var(--error); background: rgba(255, 77, 77, 0.2) !important; }
+    .cell.related { background: var(--highlight); }
+    .cell.same-number { background: var(--same-num); }
+    .cell.selected { background: var(--accent-dim) !important; outline: 2px solid var(--accent); z-index: 2; }
     .notes-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -170,33 +116,10 @@
       color: #94a3b8;
       line-height: 1;
     }
-
-    .note-num {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .numpad {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0.4rem;
-    }
-
-    .num-btn {
-      padding: 0.6rem 0;
-      font-size: 1.05rem;
-      font-weight: bold;
-      text-align: center;
-    }
-
-    .message {
-      text-align: center;
-      margin-top: 0.8rem;
-      min-height: 1.2rem;
-      font-size: 0.85rem;
-      color: var(--accent);
-    }
+    .note-num { display: flex; align-items: center; justify-content: center; }
+    .numpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
+    .num-btn { padding: 0.6rem 0; font-size: 1.05rem; font-weight: bold; text-align: center; }
+    .message { text-align: center; margin-top: 0.8rem; min-height: 1.2rem; font-size: 0.85rem; color: var(--accent); }
   </style>
 </head>
 <body>
@@ -208,7 +131,6 @@
         <span id="timer">00:00</span>
       </div>
     </div>
-
     <div class="controls-top">
       <select id="difficulty">
         <option value="30">EASY</option>
@@ -219,9 +141,7 @@
       <button id="hintBtn">HINT</button>
       <button id="newGameBtn">NEW GAME</button>
     </div>
-
     <div class="board" id="board"></div>
-
     <div class="numpad" id="numpad">
       <button class="num-btn" data-num="1">1</button>
       <button class="num-btn" data-num="2">2</button>
@@ -234,7 +154,6 @@
       <button class="num-btn" data-num="9">9</button>
       <button class="num-btn" data-num="0">DEL</button>
     </div>
-
     <div class="message" id="message">Click a cell and press 1-9 (or N for Notes).</div>
   </div>
 
@@ -246,16 +165,8 @@
     const difficultyEl = document.getElementById("difficulty");
     const notesBtn = document.getElementById("notesBtn");
 
-    let solution = [];
-    let puzzle = [];
-    let userGrid = [];
-    let notesGrid = [];
-    let selected = { r: 0, c: 0 };
-    let mistakes = 0;
-    let seconds = 0;
-    let timerInterval = null;
-    let gameOver = false;
-    let notesMode = false;
+    let solution = [], puzzle = [], userGrid = [], notesGrid = [];
+    let selected = { r: 0, c: 0 }, mistakes = 0, seconds = 0, timerInterval = null, gameOver = false, notesMode = false;
 
     function startTimer() {
       clearInterval(timerInterval);
@@ -263,57 +174,38 @@
       timerInterval = setInterval(() => {
         if (gameOver) return;
         seconds++;
-        const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
-        const secs = String(seconds % 60).padStart(2, "0");
-        timerEl.textContent = `${mins}:${secs}`;
+        timerEl.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
       }, 1000);
     }
 
     function generateUniqueBoard() {
-      const base = [,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
-        [9,7,8, 3,1,2, 6,4,5]
-      ];
-
-      const nums = [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5);
-      let grid = base.map(row => row.map(val => nums[val - 1]));
+      let grid = [];
+      for (let r = 0; r < 9; r++) {
+        let row = [];
+        for (let c = 0; c < 9; c++) {
+          row.push(((r * 3 + Math.floor(r / 3) + c) % 9) + 1);
+        }
+        grid.push(row);
+      }
+      const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+      grid = grid.map(row => row.map(val => nums[val - 1]));
 
       for (let band = 0; band < 3; band++) {
-        const rows = [0, 1, 2].sort(() => Math.random() - 0.5);
-        const copy = grid.slice(band * 3, band * 3 + 3);
-        for (let i = 0; i < 3; i++) {
-          grid[band * 3 + i] = copy[rows[i]];
-        }
+        const order = [0, 1, 2].sort(() => Math.random() - 0.5);
+        const copy = [grid[band * 3], grid[band * 3 + 1], grid[band * 3 + 2]];
+        for (let i = 0; i < 3; i++) grid[band * 3 + i] = copy[order[i]];
       }
-
       for (let stack = 0; stack < 3; stack++) {
-        const cols = [0, 1, 2].sort(() => Math.random() - 0.5);
+        const order = [0, 1, 2].sort(() => Math.random() - 0.5);
         grid = grid.map(row => {
           const newRow = [...row];
-          for (let i = 0; i < 3; i++) {
-            newRow[stack * 3 + i] = row[stack * 3 + cols[i]];
-          }
+          for (let i = 0; i < 3; i++) newRow[stack * 3 + i] = row[stack * 3 + order[i]];
           return newRow;
         });
       }
-
-      const bandOrder = [0, 1, 2].sort(() => Math.random() - 0.5);
-      const bandedGrid = [];
-      bandOrder.forEach(b => {
-        bandedGrid.push(grid[b * 3], grid[b * 3 + 1], grid[b * 3 + 2]);
-      });
-      grid = bandedGrid;
-
       if (Math.random() > 0.5) {
         grid = grid[0].map((_, colIndex) => grid.map(row => row[colIndex]));
       }
-
       return grid;
     }
 
@@ -326,19 +218,13 @@
       puzzle = solution.map(row => [...row]);
       notesGrid = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => new Set()));
 
-      let blanks = parseInt(difficultyEl.value, 10);
+      const blanks = parseInt(difficultyEl.value, 10);
       const positions = [];
       for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
-          positions.push([r, c]);
-        }
+        for (let c = 0; c < 9; c++) positions.push([r, c]);
       }
       positions.sort(() => Math.random() - 0.5);
-
-      for (let i = 0; i < blanks; i++) {
-        const [r, c] = positions[i];
-        puzzle[r][c] = 0;
-      }
+      for (let i = 0; i < blanks; i++) puzzle[positions[i][0]][positions[i][1]] = 0;
 
       userGrid = puzzle.map(row => [...row]);
       selected = { r: 0, c: 0 };
@@ -349,28 +235,41 @@
     function render() {
       boardEl.innerHTML = "";
       const selectedVal = userGrid[selected.r][selected.c];
-
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
           const cell = document.createElement("div");
           cell.className = "cell";
-
           if (c === 2 || c === 5) cell.classList.add("border-right-thick");
           if (r === 2 || r === 5) cell.classList.add("border-bottom-thick");
 
           const val = userGrid[r][c];
-          const isGiven = puzzle[r][c] !== 0;
-
           if (val !== 0) {
             cell.textContent = val;
-            if (isGiven) {
-              cell.classList.add("given");
-            } else if (val !== solution[r][c]) {
-              cell.classList.add("error");
-            } else {
-              cell.classList.add("user-val");
-            }
+            if (puzzle[r][c] !== 0) cell.classList.add("given");
+            else if (val !== solution[r][c]) cell.classList.add("error");
+            else cell.classList.add("user-val");
           } else if (notesGrid[r][c].size > 0) {
             const notesContainer = document.createElement("div");
             notesContainer.className = "notes-grid";
             for (let n = 1; n <= 9; n++) {
+              const span = document.createElement("span");
+              span.className = "note-num";
+              span.textContent = notesGrid[r][c].has(n) ? n : "";
+              notesContainer.appendChild(span);
+            }
+            cell.appendChild(notesContainer);
+          }
+
+          const sameBox = Math.floor(r / 3) === Math.floor(selected.r / 3) && Math.floor(c / 3) === Math.floor(selected.c / 3);
+          if (r === selected.r && c === selected.c) cell.classList.add("selected");
+          else if (r === selected.r || c === selected.c || sameBox) cell.classList.add("related");
+          if (selectedVal !== 0 && val === selectedVal && !(r === selected.r && c === selected.c)) cell.classList.add("same-number");
+
+          cell.onclick = () => { selected = { r, c }; render(); };
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function toggleNotesMode() {
+      notesMode = !notesMode;
