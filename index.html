@@ -1,3 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYS.MATRIX // SUDOKU</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #121821;
+      --border: #2c3e50;
+      --thick-border: #00ff88;
+      --accent: #00ff88;
+      --accent-dim: rgba(0, 255, 136, 0.22);
+      --highlight: rgba(255, 255, 255, 0.06);
+      --same-num: rgba(0, 195, 255, 0.25);
+      --text: #f1f5f9;
+      --given: #ffffff;
+      --user: #00ff88;
+      --error: #ff4d4d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .container {
+      width: 100%;
+      max-width: 460px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .title { color: var(--accent); font-weight: bold; letter-spacing: 1px; }
+    .stats { display: flex; gap: 1rem; }
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+    select, button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    select:hover, button:hover { border-color: var(--accent); color: var(--accent); }
+    button.active-mode {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: bold;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      width: 100%;
+      height: 414px;
+      border: 3px solid var(--thick-border);
+      background-color: #0e141b;
+      margin-bottom: 0.9rem;
+      user-select: none;
+    }
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      position: relative;
+    }
+    .cell.border-right-thick { border-right: 2px solid var(--thick-border); }
+    .cell.border-bottom-thick { border-bottom: 2px solid var(--thick-border); }
+    .cell.given { color: var(--given); background-color: rgba(255, 255, 255, 0.03); }
+    .cell.user-val { color: var(--user); }
+    .cell.error { color: var(--error); background: rgba(255, 77, 77, 0.2) !important; }
+    .cell.related { background: var(--highlight); }
+    .cell.same-number { background: var(--same-num); }
+    .cell.selected { background: var(--accent-dim) !important; outline: 2px solid var(--accent); z-index: 2; }
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      font-size: 0.55rem;
+      font-weight: normal;
+      color: #94a3b8;
+      line-height: 1;
+    }
+    .note-num { display: flex; align-items: center; justify-content: center; }
+    .numpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
+    .num-btn { padding: 0.6rem 0; font-size: 1.05rem; font-weight: bold; text-align: center; }
+    .message { text-align: center; margin-top: 0.8rem; min-height: 1.2rem; font-size: 0.85rem; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="title">MATRIX.SUDOKU</span>
+      <div class="stats">
+        <span>ERR: <strong id="mistakes">0/3</strong></span>
+        <span id="timer">00:00</span>
+      </div>
+    </div>
+    <div class="controls-top">
+      <select id="difficulty">
+        <option value="30">EASY</option>
+        <option value="42" selected>MEDIUM</option>
+        <option value="52">HARD</option>
+      </select>
+      <button id="notesBtn">NOTES: OFF</button>
+      <button id="hintBtn">HINT</button>
+      <button id="newGameBtn">NEW GAME</button>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="numpad" id="numpad">
+      <button class="num-btn" data-num="1">1</button>
+      <button class="num-btn" data-num="2">2</button>
+      <button class="num-btn" data-num="3">3</button>
+      <button class="num-btn" data-num="4">4</button>
+      <button class="num-btn" data-num="5">5</button>
+      <button class="num-btn" data-num="6">6</button>
+      <button class="num-btn" data-num="7">7</button>
+      <button class="num-btn" data-num="8">8</button>
+      <button class="num-btn" data-num="9">9</button>
+      <button class="num-btn" data-num="0">DEL</button>
+    </div>
+    <div class="message" id="message">Click a cell and press 1-9 (or N for Notes).</div>
+  </div>
+
   <script>
     const boardEl = document.getElementById("board");
     const mistakesEl = document.getElementById("mistakes");
@@ -39,7 +198,10 @@
         grid.push(row);
       }
 
-      const digits =;
+      const digits = [];
+      for (let d = 1; d <= 9; d++) {
+        digits.push(d);
+      }
       for (let i = digits.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         const temp = digits[i];
@@ -141,136 +303,3 @@
           }
 
           const sameBox = Math.floor(r / 3) === Math.floor(selected.r / 3) && Math.floor(c / 3) === Math.floor(selected.c / 3);
-          if (r === selected.r && c === selected.c) {
-            cell.classList.add("selected");
-          } else if (r === selected.r || c === selected.c || sameBox) {
-            cell.classList.add("related");
-          }
-
-          if (selectedVal !== 0 && val === selectedVal && !(r === selected.r && c === selected.c)) {
-            cell.classList.add("same-number");
-          }
-
-          cell.onclick = function() {
-            selected = { r: r, c: c };
-            render();
-          };
-          boardEl.appendChild(cell);
-        }
-      }
-    }
-
-    function toggleNotesMode() {
-      notesMode = !notesMode;
-      notesBtn.textContent = notesMode ? "NOTES: ON" : "NOTES: OFF";
-      notesBtn.classList.toggle("active-mode", notesMode);
-    }
-
-    function inputNumber(num) {
-      if (gameOver) return;
-      const r = selected.r;
-      const c = selected.c;
-      if (puzzle[r][c] !== 0) return;
-
-      if (num === 0) {
-        userGrid[r][c] = 0;
-        notesGrid[r][c].clear();
-        render();
-        return;
-      }
-
-      if (notesMode && userGrid[r][c] === 0) {
-        if (notesGrid[r][c].has(num)) {
-          notesGrid[r][c].delete(num);
-        } else {
-          notesGrid[r][c].add(num);
-        }
-        render();
-        return;
-      }
-
-      notesGrid[r][c].clear();
-      userGrid[r][c] = num;
-
-      if (num !== solution[r][c]) {
-        mistakes++;
-        mistakesEl.textContent = mistakes + "/3";
-        if (mistakes >= 3) {
-          gameOver = true;
-          messageEl.textContent = "GAME OVER: 3 mistakes reached. Click NEW GAME.";
-        }
-      } else {
-        for (let i = 0; i < 9; i++) {
-          notesGrid[r][i].delete(num);
-          notesGrid[i][c].delete(num);
-        }
-        const br = Math.floor(r / 3) * 3;
-        const bc = Math.floor(c / 3) * 3;
-        for (let i = 0; i < 3; i++) {
-          for (let j = 0; j < 3; j++) {
-            notesGrid[br + i][bc + j].delete(num);
-          }
-        }
-        checkWin();
-      }
-      render();
-    }
-
-    function checkWin() {
-      for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
-          if (userGrid[r][c] !== solution[r][c]) return;
-        }
-      }
-      gameOver = true;
-      messageEl.textContent = "SOLVED! Time: " + timerEl.textContent + ". Click NEW GAME.";
-    }
-
-    notesBtn.onclick = toggleNotesMode;
-    document.getElementById("hintBtn").onclick = function() {
-      if (gameOver) return;
-      const r = selected.r;
-      const c = selected.c;
-      if (puzzle[r][c] === 0 && userGrid[r][c] !== solution[r][c]) {
-        notesGrid[r][c].clear();
-        userGrid[r][c] = solution[r][c];
-        checkWin();
-        render();
-      }
-    };
-    document.getElementById("newGameBtn").onclick = newGame;
-    difficultyEl.onchange = newGame;
-
-    const numBtns = document.querySelectorAll(".num-btn");
-    for (let i = 0; i < numBtns.length; i++) {
-      numBtns[i].onclick = function() {
-        inputNumber(parseInt(this.getAttribute("data-num"), 10));
-      };
-    }
-
-    document.addEventListener("keydown", function(e) {
-      if (e.key >= "1" && e.key <= "9") {
-        inputNumber(parseInt(e.key, 10));
-      } else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") {
-        inputNumber(0);
-      } else if (e.key.toLowerCase() === "n") {
-        toggleNotesMode();
-      } else if (e.key === "ArrowUp") {
-        selected.r = (selected.r + 8) % 9;
-        render();
-      } else if (e.key === "ArrowDown") {
-        selected.r = (selected.r + 1) % 9;
-        render();
-      } else if (e.key === "ArrowLeft") {
-        selected.c = (selected.c + 8) % 9;
-        render();
-      } else if (e.key === "ArrowRight") {
-        selected.c = (selected.c + 1) % 9;
-        render();
-      }
-    });
-
-    newGame();
-  </script>
-</body>
-</html>
