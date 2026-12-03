@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYS.MATRIX // SUDOKU</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #121821;
+      --border: #243447;
+      --thick-border: #00ff88;
+      --accent: #00ff88;
+      --accent-dim: rgba(0, 255, 136, 0.15);
+      --highlight: rgba(0, 255, 136, 0.08);
+      --same-num: rgba(0, 200, 255, 0.2);
+      --text: #e2e8f0;
+      --given: #94a3b8;
+      --error: #ff4d4d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .title {
+      color: var(--accent);
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 1rem;
+      color: var(--given);
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    select, button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.15s;
+    }
+
+    select:hover, button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      border: 2px solid var(--thick-border);
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      margin-bottom: 1rem;
+      user-select: none;
+    }
+
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: bold;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    /* Thick 3x3 subgrid borders */
+    .cell:nth-child(3n) {
+      border-right: 2px solid var(--thick-border);
+    }
+    .cell:nth-child(9n) {
+      border-right: none;
+    }
+    .cell:nth-child(n+19):nth-child(-n+27),
+    .cell:nth-child(n+46):nth-child(-n+54) {
+      border-bottom: 2px solid var(--thick-border);
+    }
+    .cell:nth-child(n+73):nth-child(-n+81) {
+      border-bottom: none;
+    }
+
+    .cell.given {
+      color: var(--given);
+    }
+
+    .cell.user-val {
+      color: var(--accent);
+    }
+
+    .cell.error {
+      color: var(--error);
+      background: rgba(255, 77, 77, 0.15) !important;
+    }
+
+    .cell.related {
+      background: var(--highlight);
+    }
+
+    .cell.same-number {
+      background: var(--same-num);
+    }
+
+    .cell.selected {
+      background: var(--accent-dim) !important;
+      outline: 2px solid var(--accent);
+      z-index: 2;
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.4rem;
+    }
+
+    .num-btn {
+      padding: 0.65rem 0;
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .message {
+      text-align: center;
+      margin-top: 1rem;
+      min-height: 1.2rem;
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="title">MATRIX.SUDOKU</span>
+      <div class="stats">
+        <span>ERR: <strong id="mistakes">0/3</strong></span>
+        <span id="timer">00:00</span>
+      </div>
+    </div>
+
+    <div class="controls-top">
+      <select id="difficulty">
+        <option value="32">LEVEL: EASY</option>
+        <option value="44" selected>LEVEL: MEDIUM</option>
+        <option value="54">LEVEL: HARD</option>
+      </select>
+      <button id="hintBtn">HINT</button>
+      <button id="newGameBtn">NEW MATRIX</button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="numpad" id="numpad">
+      <button class="num-btn" data-num="1">1</button>
+      <button class="num-btn" data-num="2">2</button>
+      <button class="num-btn" data-num="3">3</button>
+      <button class="num-btn" data-num="4">4</button>
+      <button class="num-btn" data-num="5">5</button>
+      <button class="num-btn" data-num="6">6</button>
+      <button class="num-btn" data-num="7">7</button>
+      <button class="num-btn" data-num="8">8</button>
+      <button class="num-btn" data-num="9">9</button>
+      <button class="num-btn" data-num="0">DEL</button>
+    </div>
+
+    <div class="message" id="message">Use arrow keys + numbers 1-9 or click cells.</div>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById("board");
+    const mistakesEl = document.getElementById("mistakes");
+    const timerEl = document.getElementById("timer");
+    const messageEl = document.getElementById("message");
+    const difficultyEl = document.getElementById("difficulty");
+
+    let solution = [];
+    let puzzle = [];
+    let userGrid = [];
+    let selected = { r: 0, c: 0 };
+    let mistakes = 0;
+    let seconds = 0;
+    let timerInterval = null;
+    let gameOver = false;
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      seconds = 0;
+      timerInterval = setInterval(() => {
+        if (gameOver) return;
+        seconds++;
+        const mins = String(Math.floor(seconds / 60)).padStart(2, "0");
+        const secs = String(seconds % 60).padStart(2, "0");
+        timerEl.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function generateSolvedBoard() {
+      const grid = Array.from({ length: 9 }, () => Array(9).fill(0));
+
+      function isValid(g, r, c, num) {
+        for (let i = 0; i < 9; i++) {
+          if (g[r][i] === num || g[i][c] === num) return false;
+        }
+        const startR = Math.floor(r / 3) * 3;
+        const startC = Math.floor(c / 3) * 3;
+        for (let i = 0; i < 3; i++) {
+          for (let j = 0; j < 3; j++) {
+            if (g[startR + i][startC + j] === num) return false;
+          }
+        }
+        return true;
+      }
+
+      function solve(g) {
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            if (g[r][c] === 0) {
+              const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+              for (let num of nums) {
+                if (isValid(g, r, c, num)) {
+                  g[r][c] = num;
+                  if (solve(g)) return true;
+                  g[r][c] = 0;
+                }
+              }
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      solve(grid);
+      return grid;
+    }
+
+    function newGame() {
+      gameOver = false;
+      mistakes = 0;
+      mistakesEl.textContent = "0/3";
+      messageEl.textContent = "System ready. Solve the matrix.";
+      solution = generateSolvedBoard();
+      puzzle = solution.map(row => [...row]);
+
+      let blanks = parseInt(difficultyEl.value, 10);
+      while (blanks > 0) {
+        const r = Math.floor(Math.random() * 9);
+        const c = Math.floor(Math.random() * 9);
+        if (puzzle[r][c] !== 0) {
+          puzzle[r][c] = 0;
+          blanks--;
+        }
+      }
+
+      userGrid = puzzle.map(row => [...row]);
+      selected = { r: 0, c: 0 };
+      startTimer();
+      render();
+    }
+
+    function render() {
+      boardEl.innerHTML = "";
+      const selectedVal = userGrid[selected.r][selected.c];
+
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          const val = userGrid[r][c];
+          const isGiven = puzzle[r][c] !== 0;
+
+          if (val !== 0) {
+            cell.textContent = val;
+            if (isGiven) {
+              cell.classList.add("given");
+            } else if (val !== solution[r][c]) {
+              cell.classList.add("error");
+            } else {
+              cell.classList.add("user-val");
+            }
+          }
+
+          const sameBox =
+            Math.floor(r / 3) === Math.floor(selected.r / 3) &&
+            Math.floor(c / 3) === Math.floor(selected.c / 3);
+
+          if (r === selected.r && c === selected.c) {
+            cell.classList.add("selected");
+          } else if (r === selected.r || c === selected.c || sameBox) {
+            cell.classList.add("related");
+          }
+
+          if (selectedVal !== 0 && val === selectedVal && !(r === selected.r && c === selected.c)) {
+            cell.classList.add("same-number");
+          }
+
+          cell.onclick = () => {
+            selected = { r, c };
+            render();
+          };
+
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function inputNumber(num) {
+      if (gameOver) return;
+      const { r, c } = selected;
+      if (puzzle[r][c] !== 0) return;
+
+      if (num === 0) {
+        userGrid[r][c] = 0;
+        render();
+        return;
+      }
+
+      userGrid[r][c] = num;
+
+      if (num !== solution[r][c]) {
+        mistakes++;
+        mistakesEl.textContent = `${mistakes}/3`;
+        if (mistakes >= 3) {
+          gameOver = true;
+          messageEl.textContent = "SYSTEM LOCKOUT: 3 errors reached. Click NEW MATRIX.";
+        }
+      } else {
+        checkWin();
+      }
+      render();
+    }
+
+    function checkWin() {
+      for (let r = 0; r < 9; r++) {
+        for (let c = 0; c < 9; c++) {
